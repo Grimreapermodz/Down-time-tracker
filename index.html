@@ -507,6 +507,212 @@
     .tab-view { display: none; width: 100%; max-width: 640px; }
     .tab-view.active { display: block; }
 
+    /* ── DOCUMENTS TAB ── */
+    .docs-search-row { display: flex; gap: 8px; align-items: center; }
+    .docs-search-row .filter-input { font-size: 15px; padding: 11px 12px; }
+    .docs-search-clear { margin-top: 0; padding: 10px 12px; flex-shrink: 0; }
+    .docs-scope-row { margin-top: 8px; display: flex; }
+    .docs-status {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin: 12px 0 10px;
+      min-height: 14px;
+      line-height: 1.5;
+    }
+    .doc-item, .doc-result {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.15s;
+    }
+    .doc-item:hover, .doc-result:hover, .doc-item:active, .doc-result:active { border-color: var(--accent); }
+    .doc-item-icon {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      border-radius: 3px;
+      padding: 6px 7px;
+      flex-shrink: 0;
+    }
+    .doc-item-info { flex: 1; min-width: 0; }
+    .doc-item-title { display: block; font-size: 14px; color: var(--text); }
+    .doc-item-sub { display: block; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 3px; }
+    .doc-item-go { color: var(--muted); font-size: 18px; flex-shrink: 0; }
+    .doc-result { display: block; }
+    .doc-result-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .doc-result-title { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+    .doc-result-page { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .doc-result-snippet { display: block; font-size: 13px; color: var(--muted); line-height: 1.5; word-break: break-word; }
+    .doc-result-snippet mark, .docs-status mark { background: rgba(245,166,35,0.3); color: var(--accent); border-radius: 2px; padding: 0 1px; }
+    .docs-more {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--border);
+      color: var(--text);
+      border: none;
+      border-radius: 6px;
+      padding: 12px 16px;
+      cursor: pointer;
+    }
+
+    /* full-screen PDF viewer */
+    #doc-viewer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2100;
+      background: var(--bg);
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    #doc-viewer.open { display: flex; }
+    #doc-viewer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    #doc-viewer-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #doc-viewer-close {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      width: 36px;
+      height: 36px;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #doc-find-row { display: flex; gap: 6px; padding: 8px 14px 0; background: var(--surface); }
+    #doc-find-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      padding: 8px 10px;
+      outline: none;
+    }
+    #doc-find-input:focus { border-color: var(--accent); }
+    #doc-find-status {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      padding: 6px 14px 8px;
+      min-height: 26px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    #doc-viewer-body {
+      flex: 1;
+      overflow: auto;
+      background: #20232d;
+      touch-action: pan-x pan-y;   /* pinch is handled in JS */
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+    #doc-page-wrap {
+      position: relative;
+      width: max-content;
+      margin: 12px auto;
+      background: #fff;
+      box-shadow: 0 2px 14px rgba(0,0,0,0.5);
+      transform-origin: 0 0;
+    }
+    #doc-canvas { display: block; }
+    #doc-highlights { position: absolute; inset: 0; pointer-events: none; }
+    .doc-hl {
+      position: absolute;
+      background: rgba(255,196,0,0.45);
+      mix-blend-mode: multiply;
+      border-radius: 2px;
+      transform-origin: 0 0;
+    }
+    #doc-viewer-msg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    #doc-viewer-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .doc-tb-btn {
+      font-family: var(--mono);
+      font-size: 14px;
+      min-width: 40px;
+      height: 38px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      padding: 0 10px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .doc-tb-btn:active { border-color: var(--accent); color: var(--accent); }
+    .doc-zoom-label { font-size: 11px; min-width: 56px; }
+    .doc-tb-spacer { flex: 1; }
+    #doc-page-input {
+      width: 54px;
+      height: 38px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 14px;
+      padding: 0 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      outline: none;
+    }
+    #doc-page-input:focus { border-color: var(--accent); }
+    #doc-page-total { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+
     /* ── SELECTABLE LOG ENTRIES ── */
     .log-select-row {
       display: flex;
@@ -1493,6 +1699,7 @@
 <div class="tab-nav">
   <button class="tab-btn active" id="tab-btn-today" onclick="switchTab('today')">Today</button>
   <button class="tab-btn" id="tab-btn-history" onclick="switchTab('history')">History</button>
+  <button class="tab-btn" id="tab-btn-docs" onclick="switchTab('docs')">Documents</button>
 </div>
 
 <div class="tab-view active" id="tab-view-today">
@@ -1636,6 +1843,62 @@
     </div>
   </div>
 
+</div>
+
+<div class="tab-view" id="tab-view-docs">
+  <div class="card">
+    <div class="log-header">
+      <h2>Documents</h2>
+      <span class="log-count" id="docs-count"></span>
+    </div>
+
+    <div class="docs-search-row">
+      <input type="text" class="filter-input" id="docs-search-input" placeholder="Search documents (e.g. SRVO-023)"
+             autocomplete="off" autocapitalize="off" spellcheck="false"
+             oninput="onDocsSearchInput()" onkeydown="if (event.key === 'Enter') this.blur();"/>
+      <button class="btn-clear-filters docs-search-clear" id="docs-search-clear" onclick="clearDocsSearch()" style="display:none;" aria-label="Clear search">✕</button>
+    </div>
+    <div class="docs-scope-row">
+      <select class="filter-select" id="docs-scope" onchange="runDocsSearch()" aria-label="Search in"></select>
+    </div>
+
+    <div class="docs-status" id="docs-status"></div>
+    <div id="docs-list"></div>
+    <div id="docs-results"></div>
+  </div>
+</div>
+
+<!-- DOCUMENT VIEWER OVERLAY -->
+<div id="doc-viewer">
+  <div id="doc-viewer-header">
+    <span id="doc-viewer-title"></span>
+    <button id="doc-viewer-close" onclick="closeDocViewer()" aria-label="Close document">✕</button>
+  </div>
+  <div id="doc-find-row">
+    <input type="text" id="doc-find-input" placeholder="Find in this document…"
+           autocomplete="off" autocapitalize="off" spellcheck="false"
+           oninput="onDocFindInput()" onkeydown="if (event.key === 'Enter') { docFindStep(event.shiftKey ? -1 : 1); }"/>
+    <button class="doc-tb-btn" onclick="docFindStep(-1)" aria-label="Previous match">▲</button>
+    <button class="doc-tb-btn" onclick="docFindStep(1)" aria-label="Next match">▼</button>
+  </div>
+  <div id="doc-find-status"></div>
+  <div id="doc-viewer-body">
+    <div id="doc-page-wrap">
+      <canvas id="doc-canvas"></canvas>
+      <div id="doc-highlights"></div>
+    </div>
+    <div id="doc-viewer-msg"></div>
+  </div>
+  <div id="doc-viewer-toolbar">
+    <button class="doc-tb-btn" onclick="docPageStep(-1)" aria-label="Previous page">◀</button>
+    <input type="text" inputmode="numeric" id="doc-page-input" aria-label="Page number" onchange="docGoto(this.value)" onfocus="this.select()"/>
+    <span id="doc-page-total"></span>
+    <button class="doc-tb-btn" onclick="docPageStep(1)" aria-label="Next page">▶</button>
+    <span class="doc-tb-spacer"></span>
+    <button class="doc-tb-btn" onclick="docZoomStep(1 / 1.25)" aria-label="Zoom out">−</button>
+    <button class="doc-tb-btn doc-zoom-label" id="doc-zoom-label" onclick="docZoomReset()" aria-label="Fit page width">100%</button>
+    <button class="doc-tb-btn" onclick="docZoomStep(1.25)" aria-label="Zoom in">+</button>
+  </div>
 </div>
 
 <!-- First external dependency in this app: the EmailJS browser SDK, used to
@@ -2675,7 +2938,10 @@
     document.getElementById('tab-btn-history').classList.toggle('active', tab === 'history');
     document.getElementById('tab-view-today').classList.toggle('active', tab === 'today');
     document.getElementById('tab-view-history').classList.toggle('active', tab === 'history');
+    document.getElementById('tab-btn-docs').classList.toggle('active', tab === 'docs');
+    document.getElementById('tab-view-docs').classList.toggle('active', tab === 'docs');
     if (tab === 'history') renderHistory();
+    if (tab === 'docs') initDocsTab();
     if (tab === 'today') { autoArmNfc(); } else { stopNfcScan(); }
   }
 
@@ -3734,6 +4000,546 @@
       if (manual && statusEl) statusEl.textContent = 'Send failed — check your connection and try again.';
     }
   }
+
+  // ══════════════════════════════════════════════════════════
+  // DOCUMENTS — offline PDF library with search and a built-in viewer
+  // ══════════════════════════════════════════════════════════
+  // The PDFs, a per-page text index of each one, and the PDF.js library are
+  // all bundled with the app and cached by the service worker (see sw.js), so
+  // browsing and searching work with no network after the app has been
+  // installed/updated. docs/docs.json and the docs/*.json indexes are
+  // generated by tools/build-doc-index.ps1 — re-run it after adding a PDF.
+  const PDFJS_BASE = 'vendor/pdfjs-4.10.38/';   // keep in step with LIB_ASSETS in sw.js
+  const DOC_RESULTS_PAGE = 30;                  // search results shown per "Show more"
+  const DOC_MIN_QUERY = 2;                      // shortest query that is searched
+
+  let docsLibrary = null;        // [{ id, title, pdf, index, pages, bytes }] from docs/docs.json
+  let docsLoadPromise = null;
+  const docsIndexCache = {};     // id -> { pages: [text], lower: [lower-cased text] }
+  let docsSearchTimer = null;
+  let docsSearchSeq = 0;
+  let docsResults = [];          // [{ doc, page, score }], best first
+  let docsShown = 0;
+  let docsLastQuery = '';
+  let docsLastTerms = [];
+  let pdfjsLib = null;
+
+  const docViewer = {
+    open: false, pushed: false,
+    doc: null, pdf: null,
+    page: 1, total: 0, zoom: 1,
+    terms: [], matchPages: [],
+    openSeq: 0, renderSeq: 0, renderTask: null,
+    curPage: null, curVp: null,
+    findTimer: null, lastWidth: 0
+  };
+
+  function escRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function docMB(bytes) { return (bytes / 1048576).toFixed(1) + ' MB'; }
+  function docById(id) { return (docsLibrary || []).find(d => d.id === id); }
+  function queryTerms(q) { return String(q).toLowerCase().split(/\s+/).filter(Boolean); }
+  function termsTooShort(terms) { return terms.join(' ').length < DOC_MIN_QUERY; }
+
+  function loadDocsLibrary() {
+    if (!docsLoadPromise) {
+      docsLoadPromise = fetch('docs/docs.json')
+        .then(r => { if (!r.ok) throw new Error('docs.json ' + r.status); return r.json(); })
+        .then(m => { docsLibrary = m.docs || []; return docsLibrary; })
+        .catch(err => { docsLoadPromise = null; throw err; });
+    }
+    return docsLoadPromise;
+  }
+
+  async function loadDocIndex(doc) {
+    if (docsIndexCache[doc.id]) return docsIndexCache[doc.id];
+    const r = await fetch(doc.index);
+    if (!r.ok) throw new Error(doc.index + ' ' + r.status);
+    const j = await r.json();
+    return (docsIndexCache[doc.id] = { pages: j.pages, lower: j.pages.map(p => p.toLowerCase()) });
+  }
+
+  const DOCS_IDLE_HINT = 'Search works offline. Tap a result to open that page with the matches highlighted.';
+
+  async function initDocsTab() {
+    if (docsLibrary) return;
+    const statusEl = document.getElementById('docs-status');
+    statusEl.textContent = 'Loading documents…';
+    try {
+      await loadDocsLibrary();
+    } catch (e) {
+      console.warn('Documents unavailable:', e);
+      statusEl.textContent = 'Documents are not available yet. Open the app once while online so they can download.';
+      return;
+    }
+    renderDocsList();
+  }
+
+  function renderDocsList() {
+    document.getElementById('docs-scope').innerHTML =
+      '<option value="">All documents</option>' +
+      docsLibrary.map(d => `<option value="${escHtml(d.id)}">${escHtml(d.title)}</option>`).join('');
+    const totalPages = docsLibrary.reduce((n, d) => n + d.pages, 0);
+    document.getElementById('docs-count').textContent =
+      `${docsLibrary.length} doc${docsLibrary.length === 1 ? '' : 's'} · ${totalPages.toLocaleString()} pages`;
+    document.getElementById('docs-list').innerHTML = docsLibrary.map(d => `
+      <button class="doc-item" onclick="openDocAt('${escHtml(d.id)}', 1, '')">
+        <span class="doc-item-icon">PDF</span>
+        <span class="doc-item-info">
+          <span class="doc-item-title">${escHtml(d.title)}</span>
+          <span class="doc-item-sub">${d.pages.toLocaleString()} pages · ${docMB(d.bytes)}</span>
+        </span>
+        <span class="doc-item-go">›</span>
+      </button>`).join('');
+    document.getElementById('docs-status').textContent = DOCS_IDLE_HINT;
+  }
+
+  // ── Search ─────────────────────────────────────────────────
+  function countOcc(hay, needle, cap) {
+    let n = 0, i = 0;
+    while ((i = hay.indexOf(needle, i)) !== -1) { n++; i += needle.length; if (n >= cap) break; }
+    return n;
+  }
+
+  // 0 = page doesn't match. A page matches only if it contains EVERY term;
+  // more occurrences and an exact phrase match rank it higher.
+  function scorePage(lower, terms, phrase) {
+    let score = 0;
+    for (const t of terms) {
+      const c = countOcc(lower, t, 10);
+      if (!c) return 0;
+      score += c;
+    }
+    if (terms.length > 1 && lower.indexOf(phrase) !== -1) score += 50;
+    return score;
+  }
+
+  function highlightHTML(text, terms) {
+    const re = new RegExp('(' + terms.slice().sort((a, b) => b.length - a.length).map(escRegex).join('|') + ')', 'gi');
+    // split() with a capture group alternates non-match / match pieces
+    return text.split(re).map((part, i) => i % 2 ? `<mark>${escHtml(part)}</mark>` : escHtml(part)).join('');
+  }
+
+  function docSnippet(r) {
+    const idx = docsIndexCache[r.doc.id];
+    const text = idx.pages[r.page - 1], lower = idx.lower[r.page - 1];
+    let at = docsLastTerms.length > 1 ? lower.indexOf(docsLastTerms.join(' ')) : -1;
+    if (at < 0) at = lower.indexOf(docsLastTerms[0]);
+    if (at < 0) at = 0;
+    const start = Math.max(0, at - 70), end = Math.min(text.length, at + 160);
+    const piece = (start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+    return highlightHTML(piece, docsLastTerms);
+  }
+
+  function onDocsSearchInput() {
+    document.getElementById('docs-search-clear').style.display =
+      document.getElementById('docs-search-input').value ? '' : 'none';
+    clearTimeout(docsSearchTimer);
+    docsSearchTimer = setTimeout(runDocsSearch, 200);
+  }
+
+  function clearDocsSearch() {
+    document.getElementById('docs-search-input').value = '';
+    onDocsSearchInput();
+    runDocsSearch();
+  }
+
+  async function runDocsSearch() {
+    clearTimeout(docsSearchTimer);
+    const q = document.getElementById('docs-search-input').value.trim();
+    const statusEl = document.getElementById('docs-status');
+    const listEl = document.getElementById('docs-list');
+    const resEl = document.getElementById('docs-results');
+    const terms = queryTerms(q);
+    const seq = ++docsSearchSeq;
+
+    if (termsTooShort(terms)) {
+      docsResults = []; docsShown = 0;
+      resEl.innerHTML = ''; listEl.style.display = '';
+      if (docsLibrary) statusEl.textContent = q ? `Type at least ${DOC_MIN_QUERY} characters to search.` : DOCS_IDLE_HINT;
+      return;
+    }
+
+    if (!docsLibrary) {
+      try { await loadDocsLibrary(); renderDocsList(); }
+      catch (e) { statusEl.textContent = 'Documents are not available yet. Open the app once while online so they can download.'; return; }
+      if (seq !== docsSearchSeq) return;
+    }
+
+    const scopeId = document.getElementById('docs-scope').value;
+    const targets = docsLibrary.filter(d => !scopeId || d.id === scopeId);
+    if (targets.some(d => !docsIndexCache[d.id])) statusEl.textContent = 'Loading search index…';
+    let indexes;
+    try { indexes = await Promise.all(targets.map(loadDocIndex)); }
+    catch (e) { console.warn('Search index failed:', e); statusEl.textContent = 'Could not load the search index.'; return; }
+    if (seq !== docsSearchSeq) return;   // a newer search superseded this one
+
+    const phrase = terms.join(' ');
+    const out = [];
+    targets.forEach((d, di) => {
+      const lower = indexes[di].lower;
+      for (let i = 0; i < lower.length; i++) {
+        const s = scorePage(lower[i], terms, phrase);
+        if (s) out.push({ doc: d, page: i + 1, score: s });
+      }
+    });
+    out.sort((a, b) => b.score - a.score || a.doc.title.localeCompare(b.doc.title) || a.page - b.page);
+
+    docsResults = out; docsShown = 0; docsLastQuery = q; docsLastTerms = terms;
+    listEl.style.display = 'none';
+    resEl.innerHTML = '';
+    if (!out.length) { statusEl.textContent = `No pages match “${q}”.`; return; }
+    statusEl.textContent = `${out.length.toLocaleString()} page${out.length === 1 ? '' : 's'} match “${q}”`;
+    showMoreDocResults();
+  }
+
+  function showMoreDocResults() {
+    const resEl = document.getElementById('docs-results');
+    const old = document.getElementById('docs-more');
+    if (old) old.remove();
+    const from = docsShown;
+    const slice = docsResults.slice(from, from + DOC_RESULTS_PAGE);
+    resEl.insertAdjacentHTML('beforeend', slice.map((r, k) => `
+      <button class="doc-result" onclick="openDocResult(${from + k})">
+        <span class="doc-result-head">
+          <span class="doc-result-title">${escHtml(r.doc.title)}</span>
+          <span class="doc-result-page">p. ${r.page}</span>
+        </span>
+        <span class="doc-result-snippet">${docSnippet(r)}</span>
+      </button>`).join(''));
+    docsShown += slice.length;
+    if (docsShown < docsResults.length) {
+      resEl.insertAdjacentHTML('beforeend',
+        `<button class="docs-more" id="docs-more" onclick="showMoreDocResults()">Show more (${docsResults.length - docsShown} left)</button>`);
+    }
+  }
+
+  function openDocResult(i) {
+    const r = docsResults[i];
+    if (r) openDocAt(r.doc.id, r.page, docsLastQuery);
+  }
+
+  // ── Viewer (PDF.js) ────────────────────────────────────────
+  async function loadPdfJs() {
+    if (pdfjsLib) return pdfjsLib;
+    const lib = await import(new URL(PDFJS_BASE + 'pdf.min.mjs', document.baseURI).href);
+    lib.GlobalWorkerOptions.workerSrc = new URL(PDFJS_BASE + 'pdf.worker.min.mjs', document.baseURI).href;
+    return (pdfjsLib = lib);
+  }
+
+  function setDocMsg(text) { document.getElementById('doc-viewer-msg').textContent = text; }
+
+  function showDocViewer() {
+    document.getElementById('doc-viewer').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    docViewer.open = true;
+    // give the Android back button something to pop, so it closes the viewer instead of leaving the app
+    if (!docViewer.pushed) { history.pushState({ docViewer: true }, ''); docViewer.pushed = true; }
+  }
+
+  function releaseDocPdf() {
+    if (docViewer.renderTask) { try { docViewer.renderTask.cancel(); } catch (e) {} docViewer.renderTask = null; }
+    if (docViewer.pdf) { try { docViewer.pdf.destroy(); } catch (e) {} docViewer.pdf = null; }
+    docViewer.curPage = null; docViewer.curVp = null;
+  }
+
+  function closeDocViewer(fromPopState) {
+    if (!docViewer.open) return;
+    docViewer.open = false;
+    docViewer.openSeq++; docViewer.renderSeq++;
+    releaseDocPdf();
+    document.getElementById('doc-viewer').classList.remove('open');
+    document.body.style.overflow = '';
+    if (docViewer.pushed) {
+      docViewer.pushed = false;
+      if (!fromPopState) history.back();
+    }
+  }
+  window.addEventListener('popstate', () => { if (docViewer.open) closeDocViewer(true); });
+
+  async function openDocAt(id, page, query) {
+    const doc = docById(id);
+    if (!doc) return;
+    const mySeq = ++docViewer.openSeq;
+    releaseDocPdf();
+    docViewer.doc = doc;
+    docViewer.page = Math.max(1, Math.min(doc.pages, parseInt(page, 10) || 1));
+    docViewer.total = doc.pages;
+    docViewer.zoom = 1;
+    docViewer.terms = queryTerms(query || '');
+    docViewer.matchPages = [];
+    document.getElementById('doc-viewer-title').textContent = doc.title;
+    document.getElementById('doc-find-input').value = query || '';
+    document.getElementById('doc-page-wrap').style.visibility = 'hidden';
+    document.getElementById('doc-highlights').innerHTML = '';
+    syncDocToolbar();
+    updateDocFindStatus();
+    setDocMsg('Loading…');
+    showDocViewer();
+
+    try {
+      const [lib, buf] = await Promise.all([
+        loadPdfJs(),
+        fetch(doc.pdf).then(r => { if (!r.ok) throw new Error(doc.pdf + ' ' + r.status); return r.arrayBuffer(); })
+      ]);
+      if (mySeq !== docViewer.openSeq) return;
+      const pdf = await lib.getDocument({ data: new Uint8Array(buf) }).promise;
+      if (mySeq !== docViewer.openSeq) { pdf.destroy(); return; }
+      docViewer.pdf = pdf;
+      docViewer.total = pdf.numPages;
+      await updateDocMatches();
+      if (mySeq !== docViewer.openSeq) return;
+      await renderDocPage(docViewer.page);
+      if (mySeq !== docViewer.openSeq) return;
+      setDocMsg('');
+      document.getElementById('doc-page-wrap').style.visibility = '';
+    } catch (err) {
+      console.warn('Could not open document:', err);
+      if (mySeq === docViewer.openSeq) setDocMsg('Could not open this document.');
+    }
+  }
+
+  function syncDocToolbar() {
+    document.getElementById('doc-page-input').value = docViewer.page;
+    document.getElementById('doc-page-total').textContent = '/ ' + docViewer.total;
+    document.getElementById('doc-zoom-label').textContent = Math.round(docViewer.zoom * 100) + '%';
+  }
+
+  // opts.keepScroll: re-render in place (zoom/resize) instead of jumping to the top of a new page
+  // opts.anchor:     { cx, cy } point (relative to the scroll area) that should stay put while zooming
+  async function renderDocPage(n, opts) {
+    opts = opts || {};
+    if (!docViewer.pdf) return;
+    n = Math.max(1, Math.min(docViewer.total, parseInt(n, 10) || 1));
+    const seq = ++docViewer.renderSeq;
+    const body = document.getElementById('doc-viewer-body');
+    const pageChanged = n !== docViewer.page;
+    docViewer.page = n;
+    syncDocToolbar();
+
+    // wait for any in-flight render to wind down before touching the canvas
+    const prev = docViewer.renderTask;
+    if (prev) { try { prev.cancel(); await prev.promise; } catch (e) {} docViewer.renderTask = null; }
+    if (seq !== docViewer.renderSeq) return;
+
+    const page = await docViewer.pdf.getPage(n);
+    if (seq !== docViewer.renderSeq) return;
+
+    const base = page.getViewport({ scale: 1 });
+    const fit = Math.max(120, body.clientWidth - 24) / base.width;
+    const cssVp = page.getViewport({ scale: fit * docViewer.zoom });
+    let dpr = Math.min(window.devicePixelRatio || 1, 3);
+    while (dpr > 1 && cssVp.width * dpr * cssVp.height * dpr > 16e6) dpr = Math.max(1, dpr - 0.25);  // cap canvas memory
+    const vp = page.getViewport({ scale: fit * docViewer.zoom * dpr });
+
+    const canvas = document.getElementById('doc-canvas');
+    canvas.width = Math.floor(vp.width);
+    canvas.height = Math.floor(vp.height);
+    canvas.style.width = cssVp.width + 'px';
+    canvas.style.height = cssVp.height + 'px';
+    docViewer.lastWidth = body.clientWidth;
+
+    const task = page.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
+    docViewer.renderTask = task;
+    try { await task.promise; }
+    catch (e) { if (e && e.name === 'RenderingCancelledException') return; throw e; }
+    if (seq !== docViewer.renderSeq) return;
+    docViewer.renderTask = null;
+    docViewer.curPage = page;
+    docViewer.curVp = cssVp;
+
+    if (opts.keepScroll && opts.anchor) {
+      body.scrollLeft = opts.anchor.px * opts.anchor.ratio - opts.anchor.cx;
+      body.scrollTop  = opts.anchor.py * opts.anchor.ratio - opts.anchor.cy;
+    } else if (pageChanged || !opts.keepScroll) {
+      body.scrollTop = 0; body.scrollLeft = 0;
+    }
+    updateDocFindStatus();
+    await drawDocHighlights(!opts.keepScroll);
+  }
+
+  // Draws a translucent box over every occurrence of the search terms on the
+  // page currently shown, using PDF.js's text positions.
+  async function drawDocHighlights(scrollToFirst) {
+    const layer = document.getElementById('doc-highlights');
+    const page = docViewer.curPage, vp = docViewer.curVp;
+    layer.innerHTML = '';
+    if (!page || !vp || !pdfjsLib || docViewer.terms.length === 0 || termsTooShort(docViewer.terms)) return;
+    let tc;
+    try { tc = await page.getTextContent(); } catch (e) { return; }
+    if (page !== docViewer.curPage) return;    // user moved on while text loaded
+
+    const frag = document.createDocumentFragment();
+    let first = null;
+    const mctx = document.createElement('canvas').getContext('2d');
+    for (const item of tc.items) {
+      const str = item.str;
+      if (!str || !item.transform) continue;
+      const low = str.toLowerCase();
+      if (!docViewer.terms.some(t => low.indexOf(t) !== -1)) continue;
+      const tx = pdfjsLib.Util.transform(vp.transform, item.transform);
+      const h = Math.hypot(tx[2], tx[3]);
+      const w = item.width * vp.scale;
+      if (!(h > 0) || !(w > 0)) continue;
+      const angle = Math.atan2(tx[1], tx[0]);
+
+      // Where a match sits inside the text run: measure with a similar font and
+      // use the width ratios (a plain character count is off for proportional fonts).
+      const st = tc.styles && tc.styles[item.fontName];
+      mctx.font = `${Math.max(1, h)}px ${st && st.fontFamily ? st.fontFamily : 'sans-serif'}`;
+      const fullW = mctx.measureText(str).width;
+      const frac = n => fullW > 0 ? mctx.measureText(str.slice(0, n)).width / fullW : n / str.length;
+
+      for (const t of docViewer.terms) {
+        let i = low.indexOf(t);
+        while (i !== -1) {
+          const x0 = frac(i) * w, x1 = frac(i + t.length) * w;
+          const el = document.createElement('div');
+          el.className = 'doc-hl';
+          el.style.left = tx[4] + 'px';
+          el.style.top = tx[5] + 'px';
+          el.style.width = Math.max(3, x1 - x0) + 'px';
+          el.style.height = h + 'px';
+          // sit on the text baseline: slide along the text direction, then up by the font height
+          el.style.transform = `rotate(${angle}rad) translate(${x0}px, ${-h}px)`;
+          frag.appendChild(el);
+          if (!first) first = { x: tx[4], y: tx[5] - h };
+          i = low.indexOf(t, i + t.length);
+        }
+      }
+    }
+    layer.appendChild(frag);
+
+    if (scrollToFirst && first) {
+      const body = document.getElementById('doc-viewer-body');
+      const wrap = document.getElementById('doc-page-wrap');
+      body.scrollTop = Math.max(0, wrap.offsetTop + first.y - body.clientHeight / 3);
+      if (wrap.offsetWidth > body.clientWidth) {
+        body.scrollLeft = Math.max(0, wrap.offsetLeft + first.x - body.clientWidth / 3);
+      }
+    }
+  }
+
+  function docGoto(v) {
+    const n = parseInt(v, 10);
+    if (!n) { syncDocToolbar(); return; }
+    renderDocPage(n);
+  }
+  function docPageStep(d) { renderDocPage(docViewer.page + d); }
+
+  function setDocZoom(z, anchor) {
+    z = Math.min(5, Math.max(0.5, z));
+    if (z === docViewer.zoom) return;
+    const body = document.getElementById('doc-viewer-body');
+    const cx = anchor ? anchor.cx : body.clientWidth / 2;
+    const cy = anchor ? anchor.cy : body.clientHeight / 2;
+    const a = { cx, cy, px: body.scrollLeft + cx, py: body.scrollTop + cy, ratio: z / docViewer.zoom };
+    docViewer.zoom = z;
+    renderDocPage(docViewer.page, { keepScroll: true, anchor: a });
+  }
+  function docZoomStep(f) { setDocZoom(docViewer.zoom * f); }
+  function docZoomReset() { setDocZoom(1); }
+
+  // ── Find inside the open document ──────────────────────────
+  async function updateDocMatches() {
+    docViewer.matchPages = [];
+    if (docViewer.doc && docViewer.terms.length && !termsTooShort(docViewer.terms)) {
+      try {
+        const idx = await loadDocIndex(docViewer.doc);
+        const phrase = docViewer.terms.join(' ');
+        idx.lower.forEach((t, i) => { if (scorePage(t, docViewer.terms, phrase)) docViewer.matchPages.push(i + 1); });
+      } catch (e) { console.warn('Find index failed:', e); }
+    }
+    updateDocFindStatus();
+  }
+
+  function updateDocFindStatus() {
+    const el = document.getElementById('doc-find-status');
+    if (!docViewer.terms.length || termsTooShort(docViewer.terms)) { el.textContent = 'Type a word or code to find it in this document'; return; }
+    const n = docViewer.matchPages.length;
+    if (!n) { el.textContent = 'No matches in this document'; return; }
+    const pos = docViewer.matchPages.indexOf(docViewer.page);
+    el.textContent = pos >= 0
+      ? `Page ${docViewer.page} · match ${pos + 1} of ${n} pages`
+      : `${n} page${n === 1 ? '' : 's'} match — use ▲ ▼ to jump`;
+  }
+
+  function onDocFindInput() {
+    clearTimeout(docViewer.findTimer);
+    docViewer.findTimer = setTimeout(async () => {
+      docViewer.terms = queryTerms(document.getElementById('doc-find-input').value);
+      await updateDocMatches();
+      if (!docViewer.matchPages.length) { drawDocHighlights(false); return; }
+      if (docViewer.matchPages.includes(docViewer.page)) drawDocHighlights(true);
+      else docFindStep(1);
+    }, 250);
+  }
+
+  function docFindStep(dir) {
+    const m = docViewer.matchPages;
+    if (!m.length) return;
+    const target = dir > 0
+      ? (m.find(p => p > docViewer.page) || m[0])
+      : (m.slice().reverse().find(p => p < docViewer.page) || m[m.length - 1]);
+    renderDocPage(target);
+  }
+
+  // ── Viewer input: pinch-to-zoom, keyboard, resize ──────────
+  (function initDocViewerInput() {
+    const body = document.getElementById('doc-viewer-body');
+    const wrap = document.getElementById('doc-page-wrap');
+    const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    let pinch = null;
+
+    // Pinch scales the already-rendered page with a CSS transform for instant
+    // feedback, then re-renders crisply at the new zoom when the fingers lift.
+    body.addEventListener('touchstart', e => {
+      if (e.touches.length !== 2) return;
+      const r = body.getBoundingClientRect();
+      const a = e.touches[0], b = e.touches[1];
+      pinch = { d0: dist(a, b) || 1, k: 1,
+                cx: (a.clientX + b.clientX) / 2 - r.left, cy: (a.clientY + b.clientY) / 2 - r.top };
+      wrap.style.transformOrigin = `${pinch.cx + body.scrollLeft - wrap.offsetLeft}px ${pinch.cy + body.scrollTop - wrap.offsetTop}px`;
+    }, { passive: true });
+    body.addEventListener('touchmove', e => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      pinch.k = Math.min(5 / docViewer.zoom, Math.max(0.5 / docViewer.zoom, dist(e.touches[0], e.touches[1]) / pinch.d0));
+      wrap.style.transform = `scale(${pinch.k})`;
+    }, { passive: false });
+    const endPinch = e => {
+      if (!pinch || e.touches.length >= 2) return;
+      const p = pinch; pinch = null;
+      wrap.style.transform = ''; wrap.style.transformOrigin = '';
+      if (Math.abs(p.k - 1) > 0.03) setDocZoom(docViewer.zoom * p.k, { cx: p.cx, cy: p.cy });
+    };
+    body.addEventListener('touchend', endPinch, { passive: true });
+    body.addEventListener('touchcancel', endPinch, { passive: true });
+
+    document.addEventListener('keydown', e => {
+      if (!docViewer.open) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+        if (e.key === 'Escape') e.target.blur();
+        return;
+      }
+      if (e.key === 'Escape') closeDocViewer();
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') docPageStep(1);
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') docPageStep(-1);
+      else if (e.key === '+' || e.key === '=') docZoomStep(1.25);
+      else if (e.key === '-') docZoomStep(1 / 1.25);
+    });
+
+    // rotating the phone changes the fit-to-width size; opening the keyboard
+    // only changes the height, which doesn't need a re-render
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (docViewer.open && docViewer.pdf && body.clientWidth !== docViewer.lastWidth) {
+          renderDocPage(docViewer.page, { keepScroll: true });
+        }
+      }, 200);
+    });
+  })();
 
   // ── SERVICE WORKER ────────────────────────────────────────
   let swReg = null;

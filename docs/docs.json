@@ -1,0 +1,20 @@
+{
+  "docs": [
+    {
+      "id": "fanuc-alarm-code-list",
+      "title": "Fanuc Alarm Code List",
+      "pdf": "docs/Fanuc%20Alarm%20Code%20List.pdf?v=1797621907",
+      "index": "docs/fanuc-alarm-code-list.json?v=1797621907",
+      "pages": 882,
+      "bytes": 7023948
+    },
+    {
+      "id": "mrj4-instruction-manual",
+      "title": "MRJ4 Instruction Manual",
+      "pdf": "docs/MRJ4%20Instruction%20Manual.pdf?v=1797621906",
+      "index": "docs/mrj4-instruction-manual.json?v=1797621906",
+      "pages": 654,
+      "bytes": 10154328
+    }
+  ]
+}
